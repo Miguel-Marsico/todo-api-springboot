@@ -7,6 +7,7 @@ import com.example.todo_api.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public UsuarioResponseDTO criarUsuario(UsuarioRequestDTO requestDTO) {
@@ -32,7 +34,7 @@ public class UsuarioService {
         Usuario usuario = Usuario.builder()
                 .nome(requestDTO.getNome())
                 .email(requestDTO.getEmail())
-                .senha(requestDTO.getSenha()) // TODO: BCrypt
+                .senha(passwordEncoder.encode(requestDTO.getSenha()))
                 .build();
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
