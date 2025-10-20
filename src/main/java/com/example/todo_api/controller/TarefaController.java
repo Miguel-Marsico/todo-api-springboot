@@ -4,6 +4,9 @@ import com.example.todo_api.dto.TarefaRequestDTO;
 import com.example.todo_api.dto.TarefaResponseDTO;
 import com.example.todo_api.model.Usuario;
 import com.example.todo_api.service.TarefaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,11 +20,14 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/tarefas")
 @RequiredArgsConstructor
+@Tag(name = "Tarefas", description = "Endpoints para gerenciamento de tarefas")
+@SecurityRequirement(name = "bearerAuth")
 public class TarefaController {
 
     private final TarefaService tarefaService;
 
     @PostMapping
+    @Operation(summary = "Criar nova tarefa", description = "Cria uma nova tarefa para o usuário autenticado")
     public ResponseEntity<TarefaResponseDTO> criarTarefa(
             @Valid @RequestBody TarefaRequestDTO requestDTO,
             @AuthenticationPrincipal Usuario usuario) {
@@ -30,27 +36,15 @@ public class TarefaController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar todas as tarefas", description = "Retorna todas as tarefas do usuário autenticado")
     public ResponseEntity<List<TarefaResponseDTO>> listarTarefas(
             @AuthenticationPrincipal Usuario usuario) {
         List<TarefaResponseDTO> tarefas = tarefaService.listarTarefasDoUsuario(usuario.getId());
         return ResponseEntity.ok(tarefas);
     }
 
-    @GetMapping("/concluidas")
-    public ResponseEntity<List<TarefaResponseDTO>> listarTarefasConcluidas(
-            @AuthenticationPrincipal Usuario usuario) {
-        List<TarefaResponseDTO> tarefas = tarefaService.listarTarefasConcluidas(usuario.getId());
-        return ResponseEntity.ok(tarefas);
-    }
-
-    @GetMapping("/pendentes/count")
-    public ResponseEntity<Map<String, Long>> contarTarefasPendentes(
-            @AuthenticationPrincipal Usuario usuario) {
-        Long count = tarefaService.contarTarefasPendentes(usuario.getId());
-        return ResponseEntity.ok(Map.of("total", count));
-    }
-
     @GetMapping("/{id}")
+    @Operation(summary = "Buscar tarefa por ID", description = "Retorna uma tarefa específica do usuário autenticado")
     public ResponseEntity<TarefaResponseDTO> buscarTarefaPorId(
             @PathVariable Long id,
             @AuthenticationPrincipal Usuario usuario) {
@@ -59,6 +53,7 @@ public class TarefaController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Atualizar tarefa", description = "Atualiza uma tarefa existente do usuário autenticado")
     public ResponseEntity<TarefaResponseDTO> atualizarTarefa(
             @PathVariable Long id,
             @Valid @RequestBody TarefaRequestDTO requestDTO,
@@ -68,6 +63,7 @@ public class TarefaController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Deletar tarefa", description = "Remove uma tarefa do usuário autenticado")
     public ResponseEntity<Void> deletarTarefa(
             @PathVariable Long id,
             @AuthenticationPrincipal Usuario usuario) {
@@ -76,6 +72,7 @@ public class TarefaController {
     }
 
     @PatchMapping("/{id}/concluir")
+    @Operation(summary = "Marcar tarefa como concluída", description = "Marca uma tarefa como concluída")
     public ResponseEntity<TarefaResponseDTO> marcarComoConcluida(
             @PathVariable Long id,
             @AuthenticationPrincipal Usuario usuario) {
